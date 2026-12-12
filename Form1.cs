@@ -2,6 +2,8 @@
 using System;
 using System.Windows.Forms;
 using Microsoft.Data.SqlClient;
+using System.IO;
+using System.Text;
 
 namespace Week4_CRUD
 {
@@ -9,10 +11,21 @@ namespace Week4_CRUD
     {
         private readonly StudentRepository repository =
             new StudentRepository();
+        private string signedInUser = "";
 
         public Form1()
         {
             InitializeComponent();
+
+            this.Shown += (sender, e) => LoadSavedCourse();
+        }
+        public Form1(string username) : this()
+        {
+            signedInUser = username;
+
+            this.Text = "Student Management System - "
+                + username + " | Version "
+                + Application.ProductVersion;
         }
 
         // Load database records
@@ -334,6 +347,115 @@ namespace Week4_CRUD
             ClearInputs();
 
             lblStatus.Text = "Status: Input fields cleared.";
+        }
+
+        private void btnSaveSetting_Click(object? sender, EventArgs e)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(txtCourse.Text))
+                {
+                    MessageBox.Show("Please enter a course first.");
+                    return;
+                }
+
+                SettingsHelper.SaveCourse(txtCourse.Text.Trim());
+
+                MessageBox.Show("Course setting saved successfully!");
+            }
+            catch (UnauthorizedAccessException)
+            {
+                AppLogger.Log("ERROR",
+     "Failed to save course setting for user: "
+     + signedInUser + " - Access denied.");
+
+                MessageBox.Show(
+                    "Permission denied. Unable to save setting.");
+            }
+            catch (System.IO.IOException)
+            {
+                AppLogger.Log("ERROR",
+    "Failed to save course setting for user: "
+    + signedInUser + " - File error.");
+
+                MessageBox.Show(
+                    "Unable to save the setting file.");
+            }
+        }
+
+        private void LoadSavedCourse()
+        {
+            try
+            {
+                txtCourse.Text = SettingsHelper.LoadCourse();
+            }
+            catch (UnauthorizedAccessException)
+            {
+                MessageBox.Show("Unable to access saved settings.");
+            }
+            catch (System.IO.IOException)
+            {
+                MessageBox.Show("Unable to read saved settings.");
+            }
+        }
+
+        private void btnExport_Click(object? sender, EventArgs e)
+        {
+            using SaveFileDialog dialog = new SaveFileDialog();
+
+            dialog.Filter = "CSV Files (*.csv)|*.csv";
+            dialog.FileName = "Student_Report.csv";
+            dialog.DefaultExt = "csv";
+            dialog.AddExtension = true;
+
+            if (dialog.ShowDialog() != DialogResult.OK)
+                return;
+
+            try
+            {
+                using (StreamWriter writer = new StreamWriter(
+                    dialog.FileName, false, new UTF8Encoding(true)))
+                {
+                    writer.WriteLine("StudentId,FullName,Course,YearLevel");
+
+                    foreach (DataGridViewRow row in dgvStudents.Rows)
+                    {
+                        if (row.IsNewRow)
+                            continue;
+
+                        string id = CsvField(row.Cells["StudentId"].Value);
+                        string name = CsvField(row.Cells["FullName"].Value);
+                        string course = CsvField(row.Cells["Course"].Value);
+                        string year = CsvField(row.Cells["YearLevel"].Value);
+
+                        writer.WriteLine($"{id},{name},{course},{year}");
+                    }
+                }
+
+                MessageBox.Show("Student report exported successfully!");
+                lblStatus.Text = "Status: Report exported.";
+            }
+            catch (UnauthorizedAccessException)
+            {
+                MessageBox.Show("Permission denied. Unable to export report.");
+            }
+            catch (IOException)
+            {
+                MessageBox.Show("Unable to save the report file.");
+            }
+        }
+
+        private string CsvField(object? value)
+        {
+            string text = Convert.ToString(value) ?? "";
+
+            if (text.Length > 0 &&
+                "=+-@\t\r\n".Contains(text[0]))
+            {
+                text = "'" + text;
+            }
+
+            return "\"" + text.Replace("\"", "\"\"") + "\"";
         }
     }
 }

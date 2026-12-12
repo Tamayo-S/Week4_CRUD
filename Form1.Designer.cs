@@ -33,6 +33,7 @@
             lblSubtitle = new Label();
             lblTitle = new Label();
             pnlInformation = new Panel();
+            btnSaveSetting = new Button();
             txtYearLevel = new TextBox();
             lblYearLevel = new Label();
             txtCourse = new TextBox();
@@ -49,6 +50,7 @@
             btnClear = new Button();
             lblStatus = new Label();
             dgvStudents = new DataGridView();
+            btnExport = new Button();
             pnlHeader.SuspendLayout();
             pnlInformation.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvStudents).BeginInit();
@@ -91,6 +93,7 @@
             // 
             pnlInformation.BackColor = Color.White;
             pnlInformation.BorderStyle = BorderStyle.FixedSingle;
+            pnlInformation.Controls.Add(btnSaveSetting);
             pnlInformation.Controls.Add(txtYearLevel);
             pnlInformation.Controls.Add(lblYearLevel);
             pnlInformation.Controls.Add(txtCourse);
@@ -104,6 +107,16 @@
             pnlInformation.Name = "pnlInformation";
             pnlInformation.Size = new Size(320, 354);
             pnlInformation.TabIndex = 1;
+            // 
+            // btnSaveSetting
+            // 
+            btnSaveSetting.Location = new Point(258, 191);
+            btnSaveSetting.Name = "btnSaveSetting";
+            btnSaveSetting.Size = new Size(42, 20);
+            btnSaveSetting.TabIndex = 6;
+            btnSaveSetting.Text = "Save Setting";
+            btnSaveSetting.UseVisualStyleBackColor = true;
+            btnSaveSetting.Click += btnSaveSetting_Click;
             // 
             // txtYearLevel
             // 
@@ -275,12 +288,24 @@
             dgvStudents.TabIndex = 1;
             dgvStudents.CellClick += dgvStudents_CellClick;
             // 
+            // btnExport
+            // 
+            btnExport.BackColor = Color.FromArgb(192, 255, 192);
+            btnExport.Location = new Point(567, 504);
+            btnExport.Name = "btnExport";
+            btnExport.Size = new Size(246, 34);
+            btnExport.TabIndex = 7;
+            btnExport.Text = "Export CSV";
+            btnExport.UseVisualStyleBackColor = false;
+            btnExport.Click += btnExport_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(247, 246, 250);
             ClientSize = new Size(1028, 661);
+            Controls.Add(btnExport);
             Controls.Add(dgvStudents);
             Controls.Add(lblStatus);
             Controls.Add(btnClear);
@@ -326,5 +351,7 @@
         private Button btnClear;
         private Label lblStatus;
         private DataGridView dgvStudents;
+        private Button btnSaveSetting;
+        private Button btnExport;
     }
 }
