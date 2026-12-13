@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using Microsoft.Data.SqlClient;
 using System.IO;
 using System.Text;
+using System.Linq;
 
 namespace Week4_CRUD
 {
@@ -58,6 +59,20 @@ namespace Week4_CRUD
 
             string fullName = txtFullName.Text.Trim();
             string course = txtCourse.Text.Trim();
+
+            if (!fullName.Any(char.IsLetter) ||
+    fullName.Any(char.IsDigit))
+            {
+                MessageBox.Show(
+                    "Please enter a valid student name without numbers.",
+                    "Invalid Name",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                txtFullName.Focus();
+                return false;
+            }
+
 
             if (string.IsNullOrWhiteSpace(fullName) ||
                 string.IsNullOrWhiteSpace(course) ||
