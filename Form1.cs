@@ -23,7 +23,7 @@ namespace Week4_CRUD
         {
             signedInUser = username;
 
-            this.Text = "Student Management System - "
+            this.Text = "Student Management System (Updated) - "
                 + username + " | Version "
                 + Application.ProductVersion;
         }
